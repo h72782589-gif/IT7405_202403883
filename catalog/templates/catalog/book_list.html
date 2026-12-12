@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Book catalogue{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>Book catalogue</h1><p>Browse, search and check availability of the library collection.</p></div>
+  {% if user.is_staff %}<a class="btn btn-primary" href="{% url 'book_create' %}"><i class="bi bi-plus-lg me-1"></i>Add book</a>{% endif %}
+</div>
+<form class="row g-2 mb-3 p-3 bg-white rounded-4 border" method="get" role="search">
+  <div class="col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Search title, author or ISBN" aria-label="Search"></div>
+  <div class="col-md-3"><select class="form-select" name="category" aria-label="Category"><option value="">All categories</option>{% for value, label in categories %}<option value="{{ value }}" {% if category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><button class="btn btn-outline-primary w-100"><i class="bi bi-search me-1"></i>Search</button></div>
+</form>
+
+{% if page.object_list %}
+<div class="content-card table-responsive">
+  <table class="table table-striped table-hover align-middle mb-0">
+    <thead><tr><th>Title</th><th>Author</th><th>Category</th><th>ISBN</th><th>Available</th><th></th></tr></thead>
+    <tbody>
+    {% for b in page.object_list %}
+      <tr>
+        <td class="fw-semibold"><a class="text-decoration-none" href="{% url 'book_detail' b.pk %}">{{ b.title }}</a></td>
+        <td>{{ b.author }}</td>
+        <td>{{ b.get_category_display }}</td>
+        <td>{{ b.isbn }}</td>
+        <td>{% if b.is_available %}<span class="badge text-bg-success">{{ b.available_copies }} / {{ b.total_copies }}</span>{% else %}<span class="badge text-bg-secondary">All on loan</span>{% endif %}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'book_detail' b.pk %}">View</a>
+          {% if user.is_staff %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'book_update' b.pk %}">Edit</a>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "catalog/_pagination.html" %}
+{% else %}
+<div class="empty-state text-center py-5 text-muted">
+  <p class="fs-5 mb-2">No books match your search.</p>
+  <a class="btn btn-outline-primary" href="{% url 'home' %}">Clear filters</a>
+</div>
+{% endif %}
+{% endblock %}

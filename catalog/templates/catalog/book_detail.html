@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'home' %}">Catalogue</a></li><li class="breadcrumb-item active">{{ book.title }}</li></ol></nav>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="content-card"><div class="card-body p-4">
+      <span class="badge text-bg-primary mb-2">{{ book.get_category_display }}</span>
+      <h1 class="h2">{{ book.title }}</h1>
+      <p class="text-muted">by {{ book.author }}{% if book.publication_year %} &middot; {{ book.publication_year }}{% endif %}</p>
+      <p>{{ book.description|default:"No description has been added for this book." }}</p>
+      {% if book.keywords %}<p>{% for k in book.keywords %}<span class="badge rounded-pill text-bg-light border me-1">{{ k }}</span>{% endfor %}</p>{% endif %}
+      <dl class="row mb-0 small">
+        <dt class="col-sm-3">ISBN</dt><dd class="col-sm-9">{{ book.isbn }}</dd>
+        <dt class="col-sm-3">Added</dt><dd class="col-sm-9">{{ book.created_at|date:"j M Y" }}</dd>
+      </dl>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="content-card"><div class="card-body p-4">
+      <h2 class="h6 text-uppercase text-muted">Availability</h2>
+      <div class="display-6 mb-1">{{ book.available_copies }} <small class="fs-6 text-muted">of {{ book.total_copies }} copies</small></div>
+      <div class="progress mb-3" role="progressbar" aria-label="Copies on loan" aria-valuenow="{{ book.percent_on_loan }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: {{ book.percent_on_loan }}%"></div></div>
+      {% if book.is_available %}<span class="badge text-bg-success">Available to borrow</span>{% else %}<span class="badge text-bg-secondary">All copies on loan</span>{% endif %}
+      {% if is_librarian %}
+        <hr>
+        <div class="d-grid gap-2">
+          <a class="btn btn-outline-primary" href="{% url 'loan_issue' %}"><i class="bi bi-arrow-left-right me-1"></i>Issue this book</a>
+          <a class="btn btn-outline-secondary" href="{% url 'book_update' book.pk %}"><i class="bi bi-pencil me-1"></i>Edit</a>
+          <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash me-1"></i>Delete book</button>
+        </div>
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+
+{% if is_librarian and active_loans %}
+<div class="content-card mt-4 table-responsive">
+  <div class="card-header"><span class="section-title">Copies currently on loan</span></div>
+  <table class="table align-middle mb-0"><thead><tr><th>Borrower</th><th>Issued</th><th>Due</th><th></th></tr></thead><tbody>
+  {% for l in active_loans %}<tr><td>{{ l.borrower.full_name|default:"-" }}</td><td>{{ l.issued_at|date:"d M Y" }}</td><td>{{ l.due_at|date:"d M Y" }}{% if l.is_overdue %} <span class="badge text-bg-danger">Overdue</span>{% endif %}</td>
+  <td class="text-end"><form method="post" action="{% url 'loan_return' l.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-success">Return</button></form></td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% endif %}
+
+{% if is_librarian %}
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteTitle" aria-hidden="true">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title fs-5" id="deleteTitle">Delete this book?</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body">“{{ book.title }}” and its returned-loan history will be permanently removed. A book with copies on loan cannot be deleted.</div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep</button>
+      <form method="post" action="{% url 'book_delete' book.pk %}">{% csrf_token %}<button class="btn btn-danger">Delete</button></form></div>
+  </div></div>
+</div>
+{% endif %}
+{% endblock %}

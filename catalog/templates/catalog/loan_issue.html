@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Issue a book{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-6">
+  <div class="content-card"><div class="card-body p-4">
+    <h1 class="h3 mb-1">Issue a book</h1>
+    <p class="text-muted small mb-4">The standard loan period is 14 days.</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "catalog/_form_fields.html" %}
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-arrow-left-right me-1"></i>Issue for 14 days</button>
+        <a class="btn btn-outline-secondary" href="{% url 'loan_list' %}">Cancel</a>
+      </div>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

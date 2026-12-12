@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Loans{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>Book loans</h1><p>Track borrowed books, due dates and returns.</p></div>
+  <a class="btn btn-primary" href="{% url 'loan_issue' %}"><i class="bi bi-plus-lg me-1"></i>Issue a book</a>
+</div>
+<div class="btn-group mb-3" role="group" aria-label="Filter by status">
+  <a class="btn btn-sm btn-outline-secondary {% if not status %}active{% endif %}" href="?">All</a>
+  {% for value, label in statuses %}<a class="btn btn-sm btn-outline-secondary {% if status == value %}active{% endif %}" href="?status={{ value }}">{{ label }}</a>{% endfor %}
+  <a class="btn btn-sm btn-outline-secondary {% if status == 'overdue' %}active{% endif %}" href="?status=overdue">Overdue</a>
+</div>
+{% if page.object_list %}
+<div class="content-card table-responsive">
+  <table class="table table-striped align-middle mb-0">
+    <thead><tr><th>Book</th><th>Member</th><th>Issued</th><th>Due</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for l in page.object_list %}
+      <tr>
+        <td><a class="text-decoration-none" href="{% url 'book_detail' l.book_id %}">{{ l.book.title }}</a></td>
+        <td>{{ l.borrower.full_name|default:l.member.full_name }}</td>
+        <td>{{ l.issued_at|date:"d M Y" }}</td>
+        <td>{{ l.due_at|date:"d M Y" }}</td>
+        <td><span class="badge {% if l.is_active %}text-bg-warning{% else %}text-bg-success{% endif %}">{{ l.get_status_display|lower }}</span>{% if l.is_overdue %} <span class="badge text-bg-danger">overdue</span>{% endif %}</td>
+        <td>{% if l.is_active %}<form method="post" action="{% url 'loan_return' l.pk %}" onsubmit="return confirm('Record this book as returned?');">{% csrf_token %}<button class="btn btn-sm btn-outline-success">Return</button></form>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "catalog/_pagination.html" %}
+{% else %}
+<div class="empty-state text-center py-5 text-muted"><p class="fs-5 mb-2">No loans recorded.</p><a class="btn btn-outline-primary" href="{% url 'loan_issue' %}">Issue the first book</a></div>
+{% endif %}
+{% endblock %}

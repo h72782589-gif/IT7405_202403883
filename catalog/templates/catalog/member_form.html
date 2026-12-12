@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ mode }} member{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-6">
+  <div class="content-card"><div class="card-body p-4">
+    <h1 class="h3 mb-4">{{ mode }} member</h1>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "catalog/_form_fields.html" %}
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-check2 me-1"></i>Save member</button>
+        <a class="btn btn-outline-secondary" href="{% url 'member_list' %}">Cancel</a>
+      </div>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}
